@@ -29,7 +29,7 @@ Apps that add MCP servers by address (custom connectors, remote MCP servers) tak
 https://mcp.ergodex.io
 ```
 
-It speaks MCP Streamable HTTP, is stateless and needs no sign-in.
+It speaks MCP Streamable HTTP (protocol revisions 2025-03-26 to 2026-07-28) and needs no sign-in.
 
 | App | How |
 | --- | --- |
@@ -125,20 +125,20 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | Tool | What it does |
 | --- | --- |
 | [`get_network_status`](docs/tools.md#get_network_status) | Current Ergo block height (blocks are about 2 minutes apart), whether the API's data sources are healthy, and market totals (TVL, 24 h volume, ERG/USD). |
-| [`find_tokens`](docs/tools.md#find_tokens) | Tokens that trade on ErgoDEX, found by ticker, name or id: id, decimals, price in ERG and USD, 24 h change and volume, ERG liquidity, and `verified`. |
+| [`find_tokens`](docs/tools.md#find_tokens) | Tokens that trade on ErgoDEX, found by ticker, name or id: id, decimals, price in ERG and USD for one whole token, 24 h change in percent and volume, ERG liquidity (whole ERG), and `verified`. |
 | [`list_pools`](docs/tools.md#list_pools) | Liquidity pools with reserves, fee and volume. |
 | [`get_quote`](docs/tools.md#get_quote) | Smart Route quote for selling an exact amount: the best one-transaction route over every venue (pools, V3 ranges, the SigmaUSD bank, order venues). |
 | [`get_price_bars`](docs/tools.md#get_price_bars) | OHLC candles of a pair over all its venues: price of `base` in `quote`, volume, newest last. |
-| [`get_pool_candles`](docs/tools.md#get_pool_candles) | OHLC candles of one pool (price of x in y, as list_pools orders them): 1D in 5 min buckets, 1W in 30 min, 1M in 2 h, 1Y daily. |
+| [`get_pool_candles`](docs/tools.md#get_pool_candles) | OHLC candles of one V2 Legacy or Full range pool of list_pools from its own swaps: the price is whole y for 1 whole x (as list_pools orders the pool), the volume whole x. |
 | [`get_order_book`](docs/tools.md#get_order_book) | Depth of a pair as price levels built from every venue (pool curves and resting orders): best bid and ask, mid, spread, and how much trades up to each level. |
 | [`get_recent_trades`](docs/tools.md#get_recent_trades) | The newest confirmed trades, of the whole market, one pool or one trader address. |
-| [`get_market_movers`](docs/tools.md#get_market_movers) | Tokens with the most trading in the last 24 h: price in ERG and USD, 24 h change and volume. |
+| [`get_market_movers`](docs/tools.md#get_market_movers) | Tokens with the most trading in the last 24 h: price in ERG and USD for one whole token, 24 h change in percent, 24 h volume in whole ERG, and `verified`. |
 
 **Wallet.** What one address holds, its profit and loss, and its orders.
 
 | Tool | What it does |
 | --- | --- |
-| [`get_balances`](docs/tools.md#get_balances) | ERG and token balances of one address or several (confirmed boxes not spent in the mempool). |
+| [`get_balances`](docs/tools.md#get_balances) | ERG and token balances of one address or several (confirmed boxes not spent in the mempool): raw amounts with decimals and the whole amount beside them; unknown decimals are null and must not be guessed. |
 | [`get_portfolio_pnl`](docs/tools.md#get_portfolio_pnl) | Realized and unrealized result of an address in ERG and USD with a row per asset (average cost, value). |
 | [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran and when the next may run) and Lithos orders. |
 | [`get_order_history`](docs/tools.md#get_order_history) | Past and present orders of an address with their end state (filled, cancelled, expired, open), amounts sold and bought, and the last transaction. |
@@ -161,10 +161,10 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 
 | Tool | What it does |
 | --- | --- |
-| [`get_pool_fee_tiers`](docs/tools.md#get_pool_fee_tiers) | The fee tiers a pair can have, the liquidity and fees each tier earned in the last week, the pools that exist (`join`) and whether a new Full range or Concentrated pool can be created at each tier. |
+| [`get_pool_fee_tiers`](docs/tools.md#get_pool_fee_tiers) | The fee tiers a pair can have, the liquidity (USD) and fees each tier earned in the last week, `apr` in percent a year (null without fees), the pools that exist. |
 | [`build_pool_create`](docs/tools.md#build_pool_create) | Creates a Full range pool (constant product, cp-v1) in TWO transactions, each signed and submitted in turn. |
-| [`build_pool_deposit`](docs/tools.md#build_pool_deposit) | Adds liquidity to an existing Full range pool (cp-v1): name one side and its amount, the other side follows the pool's ratio; LP tokens are paid to the owner. |
-| [`build_pool_redeem`](docs/tools.md#build_pool_redeem) | Withdraws liquidity from a Full range pool (cp-v1): burns `lp` LP tokens of the wallet and pays both assets back at the pool's current ratio. |
+| [`build_pool_deposit`](docs/tools.md#build_pool_deposit) | Adds liquidity to an existing Full range pool (cp-v1 in list_pools): name one side and its amount, the other side follows the pool's ratio, so the wallet must hold both assets; LP tokens are paid to the owner. |
+| [`build_pool_redeem`](docs/tools.md#build_pool_redeem) | Withdraws liquidity from a Full range pool (cp-v1 in list_pools): burns `lp` LP tokens of the wallet (raw; the pool's lpTokenId in get_balances) and pays both assets back at the pool's current ratio. |
 | [`get_v3_position_quote`](docs/tools.md#get_v3_position_quote) | Plan of a Concentrated (V3) liquidity position: liquidity that works only while the price is inside a range. |
 | [`build_v3_position`](docs/tools.md#build_v3_position) | Opens the Concentrated (V3) position of get_v3_position_quote in one transaction: the position's key (an NFT) comes to the wallet, both amounts and a small ERG floor go into the position. |
 
@@ -176,6 +176,8 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | [`get_tx_status`](docs/tools.md#get_tx_status) | Whether a transaction is confirmed (with its height), pending in the mempool, or missing (never seen or dropped). |
 | [`get_block_headers`](docs/tools.md#get_block_headers) | The last 10 block headers of the Ergo node, newest first, in the node's JSON: the context a wallet that signs by itself (an agent's own key) needs to sign a transaction. |
 | [`get_ergopay_status`](docs/tools.md#get_ergopay_status) | Where the ErgoPay request of a build tool (via "ergopay") stands: waiting, connected (a wallet opened it), signing, sent, confirmed or error, with the transaction id once there is one. |
+
+Prompts: `accumulate_with_dca`, `protect_with_stop`, `open_wide_v3_range`, `wallet_overview`.
 <!-- tools:end -->
 
 ## Your keys stay yours
@@ -201,11 +203,13 @@ small hot wallet and hard limits, run the open-source [agent wallet](https://git
 
 ## Fair use
 
-- 120 MCP requests a minute per IP address. Each tool also runs under the limits of the ErgoDEX
-  API behind it; `get_portfolio_pnl`, for example, allows 20 calls a minute.
+- Each chat gets its own budget: 120 MCP requests a minute per chat, 600 per IP address, 1,200 in
+  total. Clients on MCP 2026-07-28 have no sessions and share the per-IP budget. Each tool also runs
+  under the limits of the ErgoDEX API behind it; `get_portfolio_pnl`, for example, allows 20 calls a
+  minute.
 - Over a limit the server answers HTTP 429 with the seconds to wait (`Retry-After`). The server
   tells agents to wait that long, and through the stdio package the wait is in the error message.
-- One JSON-RPC message per request, no batches; a request body of at most 256 KiB.
+- A request body of at most 256 KiB; batches only on MCP 2025-03-26, the one revision that has them.
 - When the server is busy it answers 429 as well: try again in a few seconds.
 
 ## Develop
