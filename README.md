@@ -222,7 +222,7 @@ There is nothing to install: the package has no dependencies.
 ## Links
 
 - [app.ergodex.io](https://app.ergodex.io): the exchange.
-- [app.ergodex.io/agents](https://app.ergodex.io/agents): how agents use ErgoDEX.
+- [mcp.ergodex.io](https://mcp.ergodex.io): open it in a browser for one-click connect buttons.
 - [Model Context Protocol](https://modelcontextprotocol.io)
 
 ## License

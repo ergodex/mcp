@@ -3,7 +3,7 @@
   "name": "io.github.ergodex/mcp",
   "title": "ErgoDEX",
   "description": "Ergo DEX for AI agents: market data, quotes, unsigned swaps, limit orders, DCA, stops and pools.",
-  "websiteUrl": "https://app.ergodex.io/agents",
+  "websiteUrl": "https://mcp.ergodex.io",
   "icons": [
     {
       "src": "https://app.ergodex.io/icon-192.png",
