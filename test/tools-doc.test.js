@@ -97,10 +97,12 @@ test("README.md and docs/tools.md name the same tools", () => {
   const readme = readFileSync(README, "utf8");
   const block = readme.slice(readme.indexOf(START), readme.indexOf(END));
   const inReadme = [...block.matchAll(/^\| \[`([a-z0-9_]+)`\]/gm)].map((match) => match[1]);
-  const inDocs = [...readFileSync(DOCS, "utf8").matchAll(/^### `([a-z0-9_]+)`$/gm)].map((match) => match[1]);
+  const docs = readFileSync(DOCS, "utf8");
+  // Only the tool sections: the prompts come after "## Prompts" and are not in the README's tool table.
+  const toolsPart = docs.includes("\n## Prompts") ? docs.slice(0, docs.indexOf("\n## Prompts")) : docs;
+  const inDocs = [...toolsPart.matchAll(/^### `([a-z0-9_]+)`$/gm)].map((match) => match[1]);
   assert.ok(inReadme.length > 0);
-  assert.deepEqual(inReadme, inDocs.slice(0, inReadme.length));
-  assert.equal(inReadme.length, inDocs.filter((name) => !name.includes("-")).length);
+  assert.deepEqual(inReadme, inDocs);
 });
 
 test("--from with --check writes nothing and reports a difference", () => {
