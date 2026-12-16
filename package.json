@@ -1,0 +1,49 @@
+{
+  "name": "ergodex-mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.ergodex/mcp",
+  "description": "ErgoDEX MCP server over stdio: AI agents read the Ergo DEX market, quote swaps and build unsigned swaps, limit orders, DCA plans, stops and liquidity positions that you sign in your own wallet. No key, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ergodex-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/bridge.test.js test/cli.test.js test/tools-doc.test.js test/live.test.js",
+    "test:live": "ERGODEX_MCP_LIVE=1 node --test test/live.test.js",
+    "tools-doc": "node scripts/tools-doc.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "ergo",
+    "ergodex",
+    "dex",
+    "defi",
+    "swap",
+    "limit-order",
+    "dca",
+    "liquidity",
+    "blockchain",
+    "ai-agents",
+    "ergo-platform"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ergodex/mcp.git"
+  },
+  "homepage": "https://github.com/ergodex/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/ergodex/mcp/issues"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ergodex/mcp",
+  "title": "ErgoDEX",
+  "description": "Ergo DEX for AI agents: market data, quotes, unsigned swaps, limit orders, DCA, stops and pools.",
+  "websiteUrl": "https://app.ergodex.io/agents",
+  "icons": [
+    {
+      "src": "https://app.ergodex.io/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    },
+    {
+      "src": "https://app.ergodex.io/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/ergodex/mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "ergodex-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ERGODEX_MCP_URL",
+          "description": "Server URL (default https://mcp.ergodex.io)",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.ergodex.io"
+    }
+  ]
+}
