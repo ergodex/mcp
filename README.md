@@ -47,8 +47,6 @@ For clients that start MCP servers as a local command. The package passes every 
 `https://mcp.ergodex.io`, so it has the same tools. It needs [Node.js](https://nodejs.org) 18 or newer
 and nothing else.
 
-> Not on npm yet: until it is, use `npx -y github:ergodex/mcp` (in JSON, `"args": ["-y", "github:ergodex/mcp"]`) where this section says `ergodex-mcp`.
-
 **Claude Code**
 
 ```bash
@@ -118,7 +116,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 ## Tools
 
 <!-- tools:start -->
-32 tools: 21 read, 10 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
+33 tools: 22 read, 10 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
 
 **Market.** Tokens, pools, quotes, candles, depth and trades.
 
@@ -143,6 +141,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran and when the next may run) and Lithos orders. |
 | [`get_order_history`](docs/tools.md#get_order_history) | Past and present orders of an address with their end state (filled, cancelled, expired, open), amounts sold and bought, and the last transaction. |
 | [`get_order_status`](docs/tools.md#get_order_status) | One order v3 (limit, smart order, stop, DCA plan) by its `orderId`: open, filled, cancelled or expired, what is left and bought, its fills. |
+| [`get_telegram_alerts_link`](docs/tools.md#get_telegram_alerts_link) | A Telegram link that turns on ErgoDEX alerts for one wallet. |
 
 **Trade.** Quotes, and unsigned transactions for swaps, limit orders, DCA plans, stops, smart orders and cancels.
 

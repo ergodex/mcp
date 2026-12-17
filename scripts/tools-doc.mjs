@@ -43,6 +43,7 @@ const GROUP_OF = {
   list_orders: "account",
   get_order_history: "account",
   get_order_status: "account",
+  get_telegram_alerts_link: "account",
   build_swap: "trade",
   build_limit_order: "trade",
   build_cancel_order: "trade",
