@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 (2026-12-17)
+
+- On npm: `npx -y ergodex-mcp` works as the README says, and the README no longer points to the
+  GitHub fallback.
+- The hosted server has a 33rd tool, `get_telegram_alerts_link` (Wallet): a Telegram link that turns
+  on ErgoDEX alerts for one wallet. It only reads. The README table and `docs/tools.md` list it. The
+  package itself is unchanged: it passes every message on.
+
 ## 0.1.0 (2026-12-16)
 
 - First release. The hosted ErgoDEX MCP server at https://mcp.ergodex.io (Streamable HTTP,
