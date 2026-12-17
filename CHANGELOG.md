@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 (2026-12-17)
+
+- The hosted server has 43 tools. New: a wallet's Concentrated (V3) positions can be listed, their fees
+  collected, liquidity added or removed, and a position closed (`list_v3_positions`, `build_v3_collect`,
+  `build_v3_adjust`, `build_v3_close`); pool shares by LP token and the way out of V2 Legacy pools
+  (`list_pool_positions`, `build_legacy_withdraw`, `build_pool_move`); the SigmaUSD bank
+  (`get_sigmausd_bank`, `get_sigmausd_quote`, `build_sigmausd_mint_redeem`); old DCA vaults in
+  `list_orders` and their cancel in `build_cancel_order`.
+- After an ErgoPay request the server asks the agent to tell the person how they learn it went through.
+- The README table and `docs/tools.md` list every tool. The package itself is unchanged: it passes every
+  message on.
+
 ## 0.1.1 (2026-12-17)
 
 - On npm: `npx -y ergodex-mcp` works as the README says, and the README no longer points to the

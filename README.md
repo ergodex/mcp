@@ -116,7 +116,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 ## Tools
 
 <!-- tools:start -->
-33 tools: 22 read, 10 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
+43 tools: 26 read, 16 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
 
 **Market.** Tokens, pools, quotes, candles, depth and trades.
 
@@ -149,23 +149,33 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | --- | --- |
 | [`build_swap`](docs/tools.md#build_swap) | Market swap through Smart Route in one transaction: quotes now, pins the pools it quoted and builds. |
 | [`build_limit_order`](docs/tools.md#build_limit_order) | Limit order that sells at a price or better (order v3): sells `amount` of `sell` for `buy` at `price` or better, filled by executors when the market reaches it, possibly in parts; the bought asset is paid to the owner. |
-| [`build_cancel_order`](docs/tools.md#build_cancel_order) | Cancels an open order of the wallet (limit, smart order, stop, DCA plan, Lithos order): the unspent rest and the unused fee come back to the owner. |
+| [`build_cancel_order`](docs/tools.md#build_cancel_order) | Cancels an open order of the wallet (limit, smart order, stop, DCA plan, Lithos order, old DCA vault): the unspent rest and the unused fee come back to the owner. |
 | [`get_dca_quote`](docs/tools.md#get_dca_quote) | Terms of a DCA plan (equal parts on a schedule): `amount` sold in `parts` equal parts, one part every `intervalBlocks` blocks. |
 | [`build_dca_plan`](docs/tools.md#build_dca_plan) | Places a DCA plan (accumulate or sell in equal parts on a schedule) with the terms of get_dca_quote: one signature now, then our executor runs a part every `intervalBlocks` blocks. |
 | [`get_stop_quote`](docs/tools.md#get_stop_quote) | Terms of a stop order (with `takeProfit`, an OCO) between ERG and a token: our executor sells when the market crosses `stop` for a few confirmed blocks, never under the floor (stop less slippage). |
 | [`build_stop_order`](docs/tools.md#build_stop_order) | Places the stop (or OCO) of get_stop_quote as an order v3 that only our executor may fill, after the market crossed the stop for the quoted number of confirmed blocks. |
 | [`build_smart_order`](docs/tools.md#build_smart_order) | A large swap as one order filled venue by venue over a few blocks. |
+| [`get_sigmausd_bank`](docs/tools.md#get_sigmausd_bank) | Reserve ratio, prices and open actions of the SigmaUSD bank. |
+| [`get_sigmausd_quote`](docs/tools.md#get_sigmausd_quote) | Quote a mint or redeem of SigUSD or SigRSV at the SigmaUSD bank. |
+| [`build_sigmausd_mint_redeem`](docs/tools.md#build_sigmausd_mint_redeem) | Mints or redeems SigUSD or SigRSV at the SigmaUSD bank in one transaction. |
 
 **Liquidity.** Full range pools and Concentrated (V3) positions: fee tiers, quotes, create, deposit, withdraw.
 
 | Tool | What it does |
 | --- | --- |
+| [`list_pool_positions`](docs/tools.md#list_pool_positions) | The wallet's liquidity in V2 Legacy, Full range and Lithos pools, read from the LP tokens it holds. |
 | [`get_pool_fee_tiers`](docs/tools.md#get_pool_fee_tiers) | The fee tiers a pair can have, the liquidity (USD) and fees each tier earned in the last week, `apr` in percent a year (null without fees), the pools that exist. |
 | [`build_pool_create`](docs/tools.md#build_pool_create) | Creates a Full range pool (constant product, cp-v1) in TWO transactions, each signed and submitted in turn. |
 | [`build_pool_deposit`](docs/tools.md#build_pool_deposit) | Adds liquidity to an existing Full range pool (cp-v1 in list_pools): name one side and its amount, the other side follows the pool's ratio, so the wallet must hold both assets; LP tokens are paid to the owner. |
-| [`build_pool_redeem`](docs/tools.md#build_pool_redeem) | Withdraws liquidity from a Full range pool (cp-v1 in list_pools): burns `lp` LP tokens of the wallet (raw; the pool's lpTokenId in get_balances) and pays both assets back at the pool's current ratio. |
+| [`build_pool_redeem`](docs/tools.md#build_pool_redeem) | Withdraws liquidity from a Full range pool (cp-v1 in list_pools): burns `lp` LP tokens of the wallet (raw; list_pool_positions shows them) and pays both assets back at the pool's current ratio. |
+| [`build_legacy_withdraw`](docs/tools.md#build_legacy_withdraw) | Withdraws liquidity from a V2 Legacy pool (amm-v2 in list_pools): burns `lp` LP tokens of the wallet (raw; list_pool_positions shows them) and pays both assets back at the pool's current ratio, in one transaction on the pool box read just now. |
+| [`build_pool_move`](docs/tools.md#build_pool_move) | Moves liquidity from a V2 Legacy pool into a Full range pool of the same pair in one transaction: burns `lp` LP tokens of the V2 Legacy pool `legacyPoolId` (raw), and the Full range pool `poolId`. |
 | [`get_v3_position_quote`](docs/tools.md#get_v3_position_quote) | Plan of a Concentrated (V3) liquidity position: liquidity that works only while the price is inside a range. |
 | [`build_v3_position`](docs/tools.md#build_v3_position) | Opens the Concentrated (V3) position of get_v3_position_quote in one transaction: the position's key (an NFT) comes to the wallet, both amounts and a small ERG floor go into the position. |
+| [`list_v3_positions`](docs/tools.md#list_v3_positions) | The Concentrated (V3) positions a wallet holds, with their range, amounts and uncollected fees. |
+| [`build_v3_collect`](docs/tools.md#build_v3_collect) | Collects the uncollected fees of one Concentrated (V3) position into the wallet. |
+| [`build_v3_adjust`](docs/tools.md#build_v3_adjust) | Adds liquidity to or removes liquidity from one Concentrated (V3) position. |
+| [`build_v3_close`](docs/tools.md#build_v3_close) | Closes one Concentrated (V3) position and returns everything it holds to the wallet. |
 
 **Transactions.** Relay a transaction your wallet signed and follow it.
 

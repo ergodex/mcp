@@ -1,6 +1,6 @@
 {
   "name": "ergodex-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.ergodex/mcp",
   "description": "ErgoDEX MCP server over stdio: AI agents read the Ergo DEX market, quote swaps and build unsigned swaps, limit orders, DCA plans, stops and liquidity positions that you sign in your own wallet. No key, no dependencies.",
   "license": "MIT",
