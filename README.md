@@ -116,7 +116,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 ## Tools
 
 <!-- tools:start -->
-43 tools: 26 read, 16 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
+46 tools: 26 read, 19 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
 
 **Market.** Tokens, pools, quotes, candles, depth and trades.
 
@@ -129,7 +129,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | [`get_price_bars`](docs/tools.md#get_price_bars) | OHLC candles of a pair over all its venues: price of `base` in `quote`, volume, newest last. |
 | [`get_pool_candles`](docs/tools.md#get_pool_candles) | OHLC candles of one V2 Legacy or Full range pool of list_pools from its own swaps: the price is whole y for 1 whole x (as list_pools orders the pool), the volume whole x. |
 | [`get_order_book`](docs/tools.md#get_order_book) | Depth of a pair as price levels built from every venue (pool curves and resting orders): best bid and ask, mid, spread, and how much trades up to each level. |
-| [`get_recent_trades`](docs/tools.md#get_recent_trades) | The newest confirmed trades, of the whole market, one pool or one trader address. |
+| [`get_recent_trades`](docs/tools.md#get_recent_trades) | The newest confirmed trades, of the whole market, one pool or one trader address, with the amounts sold and bought raw and whole. |
 | [`get_market_movers`](docs/tools.md#get_market_movers) | Tokens with the most trading in the last 24 h: price in ERG and USD for one whole token, 24 h change in percent, 24 h volume in whole ERG, and `verified`. |
 
 **Wallet.** What one address holds, its profit and loss, and its orders.
@@ -138,7 +138,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | --- | --- |
 | [`get_balances`](docs/tools.md#get_balances) | ERG and token balances of one address or several (confirmed boxes not spent in the mempool): raw amounts with decimals and the whole amount beside them; unknown decimals are null and must not be guessed. |
 | [`get_portfolio_pnl`](docs/tools.md#get_portfolio_pnl) | Realized and unrealized result of an address in ERG and USD with a row per asset (average cost, value). |
-| [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran and when the next may run) and Lithos orders. |
+| [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran and when the next may run), Lithos orders and LithosDex V2 orders (`lithosV2Orders`: protected swaps, TWAP streams, partial limits, chains). |
 | [`get_order_history`](docs/tools.md#get_order_history) | Past and present orders of an address with their end state (filled, cancelled, expired, open), amounts sold and bought, and the last transaction. |
 | [`get_order_status`](docs/tools.md#get_order_status) | One order v3 (limit, smart order, stop, DCA plan) by its `orderId`: open, filled, cancelled or expired, what is left and bought, its fills. |
 | [`get_telegram_alerts_link`](docs/tools.md#get_telegram_alerts_link) | A Telegram link that turns on ErgoDEX alerts for one wallet. |
@@ -149,7 +149,10 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | --- | --- |
 | [`build_swap`](docs/tools.md#build_swap) | Market swap through Smart Route in one transaction: quotes now, pins the pools it quoted and builds. |
 | [`build_limit_order`](docs/tools.md#build_limit_order) | Limit order that sells at a price or better (order v3): sells `amount` of `sell` for `buy` at `price` or better, filled by executors when the market reaches it, possibly in parts; the bought asset is paid to the owner. |
-| [`build_cancel_order`](docs/tools.md#build_cancel_order) | Cancels an open order of the wallet (limit, smart order, stop, DCA plan, Lithos order, old DCA vault): the unspent rest and the unused fee come back to the owner. |
+| [`build_cancel_order`](docs/tools.md#build_cancel_order) | Cancels an open order of the wallet (limit, smart order, stop, DCA plan, Lithos order, LithosDex V2 order, old DCA vault): the unspent rest and the unused fee come back to the owner. |
+| [`build_lithos_order`](docs/tools.md#build_lithos_order) | Protected swap order on LithosDex V2. |
+| [`build_lithos_twap`](docs/tools.md#build_lithos_twap) | TWAP stream on LithosDex V2. |
+| [`build_lithos_limit`](docs/tools.md#build_lithos_limit) | Partial limit order on LithosDex V2. |
 | [`get_dca_quote`](docs/tools.md#get_dca_quote) | Terms of a DCA plan (equal parts on a schedule): `amount` sold in `parts` equal parts, one part every `intervalBlocks` blocks. |
 | [`build_dca_plan`](docs/tools.md#build_dca_plan) | Places a DCA plan (accumulate or sell in equal parts on a schedule) with the terms of get_dca_quote: one signature now, then our executor runs a part every `intervalBlocks` blocks. |
 | [`get_stop_quote`](docs/tools.md#get_stop_quote) | Terms of a stop order (with `takeProfit`, an OCO) between ERG and a token: our executor sells when the market crosses `stop` for a few confirmed blocks, never under the floor (stop less slippage). |

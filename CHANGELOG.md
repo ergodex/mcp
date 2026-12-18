@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.3 (2026-12-18)
+
+- The hosted server has 46 tools. New: LithosDex V2 orders, filled inside a Lithos block's batch
+  settlement at one price per side: a protected swap (`build_lithos_order`), a TWAP stream
+  (`build_lithos_twap`) and a partial limit (`build_lithos_limit`), all under Trade. `list_orders`
+  lists them in `lithosV2Orders`, and `build_cancel_order` cancels one with `venue: "lithos-v2"`; with
+  `reduced: true` it also returns the transaction's reduced form (EIP-19), for a signer that cannot
+  evaluate the order's Sigma 6.0 script.
+- Other descriptions follow the server: `get_network_status` is read when the height or ERG in USD is
+  needed, `get_recent_trades` and `list_pools` give whole amounts beside raw ones.
+- The README table and `docs/tools.md` list every tool. The package itself is unchanged: it passes every
+  message on.
+
 ## 0.1.2 (2026-12-17)
 
 - The hosted server has 43 tools. New: a wallet's Concentrated (V3) positions can be listed, their fees
