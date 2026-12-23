@@ -64,7 +64,7 @@ jobs:
         run: test "$(node src/index.js --version)" = "$(node -p "require('./package.json').version")"
       - name: Publish to npm
         if: steps.version.outputs.new == 'true'
-        run: npm publish --access public
+        run: npm publish --access public --loglevel verbose
       - name: Tag and GitHub release
         if: steps.version.outputs.new == 'true'
         env:
