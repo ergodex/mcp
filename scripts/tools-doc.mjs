@@ -34,6 +34,7 @@ const GROUP_OF = {
   list_pools: "market",
   get_quote: "market",
   get_price_bars: "market",
+  get_indicators: "market",
   get_pool_candles: "market",
   get_order_book: "market",
   get_recent_trades: "market",

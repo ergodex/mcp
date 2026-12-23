@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.4 (2026-12-23)
+
+- DCA plans by conditions: `get_dca_quote` and `build_dca_plan` take `conditions` (price, RSI, SMA or EMA
+  on 15 minute to weekly candles, up to 6, all of which must hold), `priceOf` and `waitBlocks` (up to a
+  year). The quote says what its owner agrees to (`tellTheOwner`: the whole amount stays locked, it may
+  trade nothing, one payout at the end) and how likely a part is to run soon (`outlook`: each condition
+  against the market now, and how often all of them held in the past). `list_orders` says what an open
+  plan waits for.
+- New tool `get_indicators` (47 in all) and new prompt `trade_by_conditions`.
+- The README table and `docs/tools.md` list every tool. The package itself is unchanged: it passes every
+  message on.
+
 ## 0.1.3 (2026-12-18)
 
 - The hosted server has 46 tools. New: LithosDex V2 orders, filled inside a Lithos block's batch

@@ -105,6 +105,7 @@ telemetry, nothing stored.
 - What does `<your address>` hold, and which of its orders are still open?
 - Make me an ErgoPay link to swap 10 ERG for SigUSD; I will approve it on my phone.
 - Plan a DCA: buy RSN with 50 ERG, one part a day for 10 days. What does each part get at today's price?
+- Buy RSN with 100 ERG in 20 parts, only while its daily RSI 14 is under 25. How often did that happen before, and how long could it wait?
 - Quote a stop loss: sell 1,000 RSN if it falls 20 % below today's price.
 - Quote a V3 position on ERG/SigUSD with 5 ERG, from half to double the current price.
 - Is transaction `<tx id>` confirmed yet?
@@ -116,17 +117,18 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 ## Tools
 
 <!-- tools:start -->
-46 tools: 26 read, 19 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
+47 tools: 27 read, 19 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
 
 **Market.** Tokens, pools, quotes, candles, depth and trades.
 
 | Tool | What it does |
 | --- | --- |
-| [`get_network_status`](docs/tools.md#get_network_status) | Current Ergo block height (blocks are about 2 minutes apart), whether the API's data sources are healthy, and market totals (TVL, 24 h volume, ERG/USD). |
+| [`get_network_status`](docs/tools.md#get_network_status) | Current Ergo block height (blocks are about 2 minutes apart), whether the API's data sources are healthy, how far the trade data reaches. |
 | [`find_tokens`](docs/tools.md#find_tokens) | Tokens that trade on ErgoDEX, found by ticker, name or id: id, decimals, price in ERG and USD for one whole token, 24 h change in percent and volume, ERG liquidity (whole ERG), and `verified`. |
 | [`list_pools`](docs/tools.md#list_pools) | Liquidity pools with reserves, fee and volume. |
 | [`get_quote`](docs/tools.md#get_quote) | Smart Route quote for selling an exact amount: the best one-transaction route over every venue (pools, V3 ranges, the SigmaUSD bank, order venues). |
 | [`get_price_bars`](docs/tools.md#get_price_bars) | OHLC candles of a pair over all its venues: price of `base` in `quote`, volume, newest last. |
+| [`get_indicators`](docs/tools.md#get_indicators) | Technical indicators of a pair over all its venues, computed here from the candles of get_price_bars: rsi (Wilder's RSI), sma and ema (moving averages of the closes) and price (the close itself). |
 | [`get_pool_candles`](docs/tools.md#get_pool_candles) | OHLC candles of one V2 Legacy or Full range pool of list_pools from its own swaps: the price is whole y for 1 whole x (as list_pools orders the pool), the volume whole x. |
 | [`get_order_book`](docs/tools.md#get_order_book) | Depth of a pair as price levels built from every venue (pool curves and resting orders): best bid and ask, mid, spread, and how much trades up to each level. |
 | [`get_recent_trades`](docs/tools.md#get_recent_trades) | The newest confirmed trades, of the whole market, one pool or one trader address, with the amounts sold and bought raw and whole. |
@@ -138,7 +140,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | --- | --- |
 | [`get_balances`](docs/tools.md#get_balances) | ERG and token balances of one address or several (confirmed boxes not spent in the mempool): raw amounts with decimals and the whole amount beside them; unknown decimals are null and must not be guessed. |
 | [`get_portfolio_pnl`](docs/tools.md#get_portfolio_pnl) | Realized and unrealized result of an address in ERG and USD with a row per asset (average cost, value). |
-| [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran and when the next may run), Lithos orders and LithosDex V2 orders (`lithosV2Orders`: protected swaps, TWAP streams, partial limits, chains). |
+| [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans. |
 | [`get_order_history`](docs/tools.md#get_order_history) | Past and present orders of an address with their end state (filled, cancelled, expired, open), amounts sold and bought, and the last transaction. |
 | [`get_order_status`](docs/tools.md#get_order_status) | One order v3 (limit, smart order, stop, DCA plan) by its `orderId`: open, filled, cancelled or expired, what is left and bought, its fills. |
 | [`get_telegram_alerts_link`](docs/tools.md#get_telegram_alerts_link) | A Telegram link that turns on ErgoDEX alerts for one wallet. |
@@ -189,7 +191,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | [`get_block_headers`](docs/tools.md#get_block_headers) | The last 10 block headers of the Ergo node, newest first, in the node's JSON: the context a wallet that signs by itself (an agent's own key) needs to sign a transaction. |
 | [`get_ergopay_status`](docs/tools.md#get_ergopay_status) | Where the ErgoPay request of a build tool (via "ergopay") stands: waiting, connected (a wallet opened it), signing, sent, confirmed or error, with the transaction id once there is one. |
 
-Prompts: `accumulate_with_dca`, `protect_with_stop`, `open_wide_v3_range`, `wallet_overview`.
+Prompts: `accumulate_with_dca`, `trade_by_conditions`, `protect_with_stop`, `open_wide_v3_range`, `wallet_overview`.
 <!-- tools:end -->
 
 ## Your keys stay yours
