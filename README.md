@@ -117,7 +117,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 ## Tools
 
 <!-- tools:start -->
-47 tools: 27 read, 19 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
+48 tools: 27 read, 20 build an unsigned transaction, 1 relays a transaction you signed. Every argument is in [docs/tools.md](docs/tools.md).
 
 **Market.** Tokens, pools, quotes, candles, depth and trades.
 
@@ -191,7 +191,13 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | [`get_block_headers`](docs/tools.md#get_block_headers) | The last 10 block headers of the Ergo node, newest first, in the node's JSON: the context a wallet that signs by itself (an agent's own key) needs to sign a transaction. |
 | [`get_ergopay_status`](docs/tools.md#get_ergopay_status) | Where the ErgoPay request of a build tool (via "ergopay") stands: waiting, connected (a wallet opened it), signing, sent, confirmed or error, with the transaction id once there is one. |
 
-Prompts: `accumulate_with_dca`, `trade_by_conditions`, `protect_with_stop`, `open_wide_v3_range`, `wallet_overview`.
+**More**
+
+| Tool | What it does |
+| --- | --- |
+| [`build_protected_buy`](docs/tools.md#build_protected_buy) | A market buy whose bought asset goes straight into a stop (with `takeProfit`, an OCO) in the SAME transaction: one signature, all of it or nothing, so the position is never without its stop. |
+
+Prompts: `accumulate_with_dca`, `trade_by_conditions`, `protect_with_stop`, `buy_with_stop`, `open_wide_v3_range`, `wallet_overview`.
 <!-- tools:end -->
 
 ## Your keys stay yours

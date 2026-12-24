@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.5 (2026-12-24)
+
+- New tool `build_protected_buy` (48 in all) and new prompt `buy_with_stop`: a market buy and its stop, or
+  a stop with a take profit (OCO), in one transaction and one signature. All of it goes through, or nothing.
+- `list_orders` and `get_order_history` name a stop as a stop and give its prices, as tokens per ERG and as
+  ERG per token.
+- A price with an endless decimal (1 / 0.035) is rounded to what an order can hold instead of refused.
+- Fixed on the server: `get_indicators` answered `stale_data` to every question. It now reads the candles at
+  the newest indexed block.
+- The README table and `docs/tools.md` list every tool. The package itself is unchanged: it passes every
+  message on.
+
 ## 0.1.4 (2026-12-23)
 
 - DCA plans by conditions: `get_dca_quote` and `build_dca_plan` take `conditions` (price, RSI, SMA or EMA
