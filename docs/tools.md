@@ -59,7 +59,7 @@ Liquidity pools with reserves, fee and volume. Venues: amm-v2 (V2 Legacy), cp-v1
 
 **Quote a swap.** Reads only: changes nothing.
 
-Smart Route quote for selling an exact amount: the best one-transaction route over every venue (pools, V3 ranges, the SigmaUSD bank, order venues). Returns the amount out, the minimum after slippage, each leg's venue and price impact, and `smartOrder` when splitting the amount over several transactions by our executor would pay more, and `warning` when the price impact is 10 % or more (build_swap refuses that unless the owner accepts it). A quote lives for about 12 s; build_swap quotes again itself. When Lithos can settle the pair, `protected` is the same swap as a LithosDex V2 order (build_lithos_order): settled inside a block Lithos mines, so nobody can trade ahead of it, at least `guaranteedOut` or nothing, for the 0.022 ERG Lithos fee, after the usual wait for a Lithos block (`waitMinutes`). `afterFees` and `best` compare the two ways after all fees, as the ErgoDEX site marks them: Protected is best only when it pays more than 0.01 % more on the same pool state. Show the owner both; the owner picks, never pick Protected for them.
+Smart Route quote for selling an exact amount: the best one-transaction route over every venue (pools, V3 ranges, the SigmaUSD bank, order venues). Returns the amount out, the minimum after slippage, each leg's venue and price impact, and `smartOrder` when splitting the amount over several transactions by our executor would pay more, and `warning` when the price impact is 10 % or more (build_swap refuses that unless the owner accepts it). A quote is of this moment and lives for about 12 s; build_swap quotes again itself. `poolLastChangedAtHeight` is the block the route's pool last changed in, not the chain's height: a quiet pool's is old and its quote is still current. When Lithos can settle the pair, `protected` is the same swap as a LithosDex V2 order (build_lithos_order): settled inside a block Lithos mines, so nobody can trade ahead of it, at least `guaranteedOut` or nothing, for the 0.022 ERG Lithos fee, after the usual wait for a Lithos block (`waitMinutes`). `afterFees` and `best` compare the two ways after all fees, as the ErgoDEX site marks them: Protected is best only when it pays more than 0.01 % more on the same pool state. Show the owner both; the owner picks, never pick Protected for them.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -80,6 +80,7 @@ OHLC candles of a pair over all its venues: price of `base` in `quote`, volume, 
 | `quote` | string | yes | Quote asset (the unit of the price): a token id (64 hex) or "ERG". Tickers are not unique on Ergo: take ids from find_tokens. |
 | `timeframe` | string: `15m`, `1H`, `4H`, `1D`, `1W` | no | Default 1H. |
 | `limit` | integer, 1 to 500 | no | Newest candles to return; default 100. |
+| `fresh` | boolean | no | true: only time and close of each candle, read at the newest indexed block (`readAtHeight`), for a rule that acts on the numbers. Default false: full candles, which for a quiet pair can be some minutes old. |
 
 ### `get_indicators`
 
@@ -167,7 +168,7 @@ Realized and unrealized result of an address in ERG and USD with a row per asset
 
 **Open orders of an address.** Reads only: changes nothing.
 
-Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran and when the next may run; for one with conditions, whether they hold now, what it waits for, and `outlook`: each condition against the market now and how often they held in the past), Lithos orders and LithosDex V2 orders (`lithosV2Orders`: protected swaps, TWAP streams, partial limits, chains). Each row has the `boxId` build_cancel_order takes, its status, what is left, filled and bought (raw and whole) and `price` (whole buy for 1 whole sell). A stop or OCO (`type` stop or oco) has `protect`: its stop, take profit and worst price, each as TOKEN per ERG and as ERG per token, and its `state` (watching, triggered, under_floor: the market is under the worst price and the order waits, take_profit); its `price` is only the worst price. A LithosDex V2 row with `stranded` true names a pool that is gone and cannot fill: cancel it. Old DCA vaults made before DCA plans (`legacyDcaVaults`; no new ones are made) are listed with the ERG left and the parts that ran, and build_cancel_order stops them too.
+Everything an address has resting: limit orders, smart orders, stops, DCA plans (with how many parts ran, when the next may run, and `pending` while a part is on its way into a block: `boughtRaw` and `leftRaw` may count it before `partsRan` does; for one with conditions, whether they hold now, what it waits for, and `outlook`: each condition against the market now and how often they held in the past), Lithos orders and LithosDex V2 orders (`lithosV2Orders`: protected swaps, TWAP streams, partial limits, chains). Each row has the `boxId` build_cancel_order takes, `type` (the kind of order: limit, stop, oco, dca, smart), `venue` (only the contract its box is: every one of these kinds stands in the limit contract, so never read the kind from it), its status, what is left, filled and bought (raw and whole) and `price` (whole buy for 1 whole sell). A stop or OCO (`type` stop or oco) has `protect`: its stop, take profit and worst price, each as TOKEN per ERG and as ERG per token, and its `state` (watching, triggered, under_floor: the market is under the worst price and the order waits, take_profit); its `price` is only the worst price. A LithosDex V2 row with `stranded` true names a pool that is gone and cannot fill: cancel it. Old DCA vaults made before DCA plans (`legacyDcaVaults`; no new ones are made) are listed with the ERG left and the parts that ran, and build_cancel_order stops them too.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -178,7 +179,7 @@ Everything an address has resting: limit orders, smart orders, stops, DCA plans 
 
 **Order history of an address.** Reads only: changes nothing.
 
-Past and present orders of an address with their end state (filled, cancelled, expired, open), amounts sold and bought, and the last transaction. A stop or OCO also has `protect`: its stop, take profit and worst price.
+Finished orders of an address, newest first: how each ended (filled or cancelled; an expired order that came back is cancelled), when (`endedAt`), the amounts sold and bought, and `lastTxId`, its last fill (null when it never filled). Open orders are in list_orders. A stop or OCO also has `protect`: its stop, take profit and worst price.
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -227,7 +228,7 @@ Market swap through Smart Route in one transaction: quotes now, pins the pools i
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_limit_order`
 
@@ -246,7 +247,7 @@ Limit order that sells at a price or better (order v3): sells `amount` of `sell`
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_cancel_order`
 
@@ -262,7 +263,7 @@ Cancels an open order of the wallet (limit, smart order, stop, DCA plan, Lithos 
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_lithos_order`
 
@@ -283,7 +284,7 @@ Protected swap order on LithosDex V2. It places one order box that fills only in
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_lithos_twap`
 
@@ -305,7 +306,7 @@ TWAP stream on LithosDex V2. It sells `amount` in `chunks` equal parts, at most 
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_lithos_limit`
 
@@ -326,7 +327,7 @@ Partial limit order on LithosDex V2. It rests until a Lithos block clears it at 
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `get_dca_quote`
 
@@ -366,7 +367,7 @@ Places a DCA plan (accumulate or sell in equal parts on a schedule) with the ter
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `get_stop_quote`
 
@@ -401,7 +402,7 @@ Places the stop (or OCO) of get_stop_quote as an order v3 that only our executor
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_smart_order`
 
@@ -418,7 +419,7 @@ A large swap as one order filled venue by venue over a few blocks: when get_quot
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `get_sigmausd_bank`
 
@@ -457,7 +458,7 @@ Mints or redeems SigUSD or SigRSV at the SigmaUSD bank in one transaction. It ta
 | `minReceiveRaw` | string | no | Optional: refuse when the fresh quote pays less than this (raw, quote.receive.raw). |
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ## Liquidity
 
@@ -503,7 +504,7 @@ Creates a Full range pool (constant product, cp-v1) in TWO transactions, each si
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_pool_deposit`
 
@@ -519,7 +520,7 @@ Adds liquidity to an existing Full range pool (cp-v1 in list_pools): name one si
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_pool_redeem`
 
@@ -534,7 +535,7 @@ Withdraws liquidity from a Full range pool (cp-v1 in list_pools): burns `lp` LP 
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_legacy_withdraw`
 
@@ -564,7 +565,7 @@ Moves liquidity from a V2 Legacy pool into a Full range pool of the same pair in
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `get_v3_position_quote`
 
@@ -601,7 +602,7 @@ Opens the Concentrated (V3) position of get_v3_position_quote in one transaction
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `list_v3_positions`
 
@@ -626,7 +627,7 @@ Collects the uncollected fees of one Concentrated (V3) position into the wallet.
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_v3_adjust`
 
@@ -643,7 +644,7 @@ Adds liquidity to or removes liquidity from one Concentrated (V3) position. Pass
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ### `build_v3_close`
 
@@ -657,7 +658,7 @@ Closes one Concentrated (V3) position and returns everything it holds to the wal
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ## Transactions
 
@@ -723,7 +724,7 @@ A market buy whose bought asset goes straight into a stop (with `takeProfit`, an
 | `address` | string | no | The wallet's own address (P2PK, starts with 9). It funds the transaction; change, refunds and payouts go back to it. |
 | `addresses` | array of string, up to 19 | no | Optional: other addresses of the same wallet whose boxes may be spent (an HD wallet). 20 in all. |
 | `via` | string: `unsigned`, `ergopay` | no | unsigned (default): returns the unsigned transaction for the owner's signer; needs `address`. ergopay: returns an ergopay:// link a person approves in a mobile wallet; no address needed. An ErgoPay link is built only when the wallet opens it, with the same checks: never use it to get round a refusal of the unsigned build. |
-| `minerFee` | integer | no | Network fee, nanoERG. Default 2000000 (0.002 ERG) for swaps and orders, 1100000 for pool actions. |
+| `minerFee` | integer | no | Network fee, nanoERG. Default 1000000 (0.001 ERG) for orders and cancels, 2000000 for swaps, 1100000 for pool actions. |
 
 ## Prompts
 

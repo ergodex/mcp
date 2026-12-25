@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.6 (2026-12-25)
+
+The tool descriptions of the server, as they are now (48 tools):
+
+- Orders and cancels pay the network 0.001 ERG by default instead of 0.002 ERG. Swaps keep 0.002 ERG, pool
+  actions 0.0011 ERG.
+- `list_orders` says what `type` (the kind of order) and `venue` (only the contract of its box) mean, and
+  marks a DCA plan with `pending` while a part is on its way into a block.
+- `get_order_history` says how each order ended, when, and its last fill.
+- A quote names the block its pool last changed in as `poolLastChangedAtHeight`.
+- On the server: a refusal for a short balance now counts the executor fee too, so the amount it names is
+  the amount an order needs.
+
+The package itself is unchanged: it passes every message on.
+
 ## 0.1.5 (2026-12-24)
 
 - New tool `build_protected_buy` (48 in all) and new prompt `buy_with_stop`: a market buy and its stop, or

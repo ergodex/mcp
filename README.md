@@ -141,7 +141,7 @@ Trade by token id, not by ticker: anyone can mint a token called RSN. The agent 
 | [`get_balances`](docs/tools.md#get_balances) | ERG and token balances of one address or several (confirmed boxes not spent in the mempool): raw amounts with decimals and the whole amount beside them; unknown decimals are null and must not be guessed. |
 | [`get_portfolio_pnl`](docs/tools.md#get_portfolio_pnl) | Realized and unrealized result of an address in ERG and USD with a row per asset (average cost, value). |
 | [`list_orders`](docs/tools.md#list_orders) | Everything an address has resting: limit orders, smart orders, stops, DCA plans. |
-| [`get_order_history`](docs/tools.md#get_order_history) | Past and present orders of an address with their end state (filled, cancelled, expired, open), amounts sold and bought, and the last transaction. |
+| [`get_order_history`](docs/tools.md#get_order_history) | Finished orders of an address, newest first: how each ended (filled or cancelled; an expired order that came back is cancelled), when (`endedAt`), the amounts sold and bought, and `lastTxId`, its last fill (null when it never filled). |
 | [`get_order_status`](docs/tools.md#get_order_status) | One order v3 (limit, smart order, stop, DCA plan) by its `orderId`: open, filled, cancelled or expired, what is left and bought, its fills. |
 | [`get_telegram_alerts_link`](docs/tools.md#get_telegram_alerts_link) | A Telegram link that turns on ErgoDEX alerts for one wallet. |
 
