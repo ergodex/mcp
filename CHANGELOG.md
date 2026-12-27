@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7 (2026-12-27)
+
+- Every transaction the server builds pays the network 0.001 ERG by default, the least the network takes:
+  swaps (0.002 ERG before) and pool actions (0.0011 ERG before) too. `minerFee` still takes any amount from
+  0.001 to 1 ERG.
+
 ## 0.1.6 (2026-12-25)
 
 The tool descriptions of the server, as they are now (48 tools):
